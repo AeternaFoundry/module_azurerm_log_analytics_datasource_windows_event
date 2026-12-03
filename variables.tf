@@ -51,6 +51,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_datasource_windows_events : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_datasource_windows_events : (
+        (can(regex("^[A-Za-z0-9][A-Za-z0-9-]+[A-Za-z0-9]$", v.workspace_name))) && (length(v.workspace_name) >= 4 && length(v.workspace_name) <= 63)
+      )
+    ])
+    error_message = "all of: can only contain alphabet, number, and '-' character, and cannot use '-' as the start and end of the name; must be between 4 and 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_datasource_windows_events : (
         length(v.event_log_name) > 0
       )
     ])
@@ -64,6 +80,5 @@ EOT
     ])
     error_message = "must be one of: Error, Warning, Information"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
